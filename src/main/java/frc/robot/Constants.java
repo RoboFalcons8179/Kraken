@@ -15,7 +15,14 @@ package frc.robot;
 public final class Constants {
   public static class OperatorConstants {
     public static final int kDriverControllerPort = 0;
-    public static final double KPKraken = 2.0;
-    public static final double KIKraken = 0.0;
+  }
+
+  public static class MotorConstants {
+    public static final int driverID = 14;
+    public static final int armEncoderDummyID = 13;
+    public static final double KPKraken = .085;
+    public static final double KIKraken = 0.001;
+    public static final double SRX_CPR = 8192.0; 
+
   }
 }

@@ -4,26 +4,30 @@
 
 package frc.robot.commands;
 
+import java.util.function.DoubleSupplier;
+
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.subsystems.MotorSubsystem;
 
-public class SpinForwardCommand extends Command {
+public class Spin extends Command {
 
-    private final MotorSubsystem subsystem;
+    private final DoubleSupplier velocity;
+    private final MotorSubsystem motor;
 
-    public SpinForwardCommand(MotorSubsystem subsystem) {
-        this.subsystem = subsystem;
+    public Spin(MotorSubsystem subsystem, DoubleSupplier velocity) {
+        this.motor = subsystem;
+        this.velocity = velocity;
         addRequirements(subsystem);
     }
 
     @Override
     public void initialize() {
-        subsystem.setVelocity(4);
+        motor.setVelocity(velocity.getAsDouble());
     }
 
     @Override
     public void end(boolean interrupted) {
-        subsystem.stop();
+        motor.setVelocity(0);
     }
 
     @Override

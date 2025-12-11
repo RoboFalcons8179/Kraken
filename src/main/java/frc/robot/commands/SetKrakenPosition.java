@@ -15,13 +15,11 @@ public class SetKrakenPosition extends Command {
     
     @Override
     public void initialize() {
-        subsystem.setKrakenPosition();
+        subsystem.setKrakenPosition(10);
     }
 
     @Override
-    public void end(boolean interrupted) {
-        subsystem.stop();
-    }
+    public void end(boolean interrupted) {}
 
     @Override
     public boolean isFinished() {

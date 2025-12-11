@@ -6,8 +6,7 @@ package frc.robot;
 
 import frc.robot.subsystems.MotorSubsystem;
 import frc.robot.commands.SetKrakenPosition;
-import frc.robot.commands.SpinForwardCommand;
-import frc.robot.commands.SpinReverseCommand;
+import frc.robot.commands.Spin;
 
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -25,17 +24,20 @@ public class RobotContainer {
     public void periodic() {
         double motorPOVPose = motorSubsystem.getPose();
         SmartDashboard.putNumber("Motor POV Pose", motorPOVPose);
+        SmartDashboard.putNumber("Motor Velocity (rot s)", motorSubsystem.getKrakenVelocity());
+        SmartDashboard.putNumber("Arm Position", motorSubsystem.getArmPos());
+        SmartDashboard.putNumber("Arm Velocity (rot s)", motorSubsystem.getDummyVelocity());
     }
 
     private void configureBindings() {
 
         // Button A -> spin forward while held
         new JoystickButton(controller, XboxController.Button.kA.value)
-            .whileTrue(new SpinForwardCommand(motorSubsystem));
+            .whileTrue(new Spin(motorSubsystem, () -> 0.5)).onFalse(new Spin(motorSubsystem, () -> 0));
 
         // Button B -> spin reverse while held
         new JoystickButton(controller, XboxController.Button.kB.value)
-            .whileTrue(new SpinReverseCommand(motorSubsystem));
+            .whileTrue(new Spin(motorSubsystem, () -> -0.5));
 
             new JoystickButton(controller, XboxController.Button.kY.value)
             .whileTrue(new SetKrakenPosition(motorSubsystem));
