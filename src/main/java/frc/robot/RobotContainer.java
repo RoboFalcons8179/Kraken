@@ -5,11 +5,13 @@
 package frc.robot;
 
 import frc.robot.subsystems.MotorSubsystem;
-import frc.robot.commands.SetKrakenPosition;
+import frc.robot.commands.ControlMotor;
+import frc.robot.commands.SetPosition;
 import frc.robot.commands.Spin;
 
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
 
 public class RobotContainer {
@@ -19,13 +21,15 @@ public class RobotContainer {
 
     public RobotContainer() {
         configureBindings();
+
+        motorSubsystem.setDefaultCommand(new ControlMotor(motorSubsystem));
     }
 
     public void periodic() {
         double motorPOVPose = motorSubsystem.getPose();
         SmartDashboard.putNumber("Motor POV Pose", motorPOVPose);
         SmartDashboard.putNumber("Motor Velocity (rot s)", motorSubsystem.getKrakenVelocity());
-        SmartDashboard.putNumber("Arm Position", motorSubsystem.getArmPos());
+        SmartDashboard.putNumber("Arm Position", motorSubsystem.getDummyPos());
         SmartDashboard.putNumber("Arm Velocity (rot s)", motorSubsystem.getDummyVelocity());
     }
 
@@ -33,13 +37,17 @@ public class RobotContainer {
 
         // Button A -> spin forward while held
         new JoystickButton(controller, XboxController.Button.kA.value)
-            .whileTrue(new Spin(motorSubsystem, () -> 0.5)).onFalse(new Spin(motorSubsystem, () -> 0));
+            .onTrue(new Spin(motorSubsystem, () -> 0.5)).onFalse(new Spin(motorSubsystem, () -> 0));
 
         // Button B -> spin reverse while held
         new JoystickButton(controller, XboxController.Button.kB.value)
-            .whileTrue(new Spin(motorSubsystem, () -> -0.5));
+            .onTrue(new Spin(motorSubsystem, () -> -0.5)).onFalse(new Spin(motorSubsystem, () -> 0));
 
-            new JoystickButton(controller, XboxController.Button.kY.value)
-            .whileTrue(new SetKrakenPosition(motorSubsystem));
+         new JoystickButton(controller, XboxController.Button.kY.value)
+             .onTrue(new SetPosition(motorSubsystem, () -> 0.5));
     }
 }
+
+
+ 
+

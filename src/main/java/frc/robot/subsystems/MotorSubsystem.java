@@ -4,7 +4,6 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.DutyCycleOut;
 import com.ctre.phoenix6.controls.PositionVoltage;
-import com.ctre.phoenix6.controls.VelocityVoltage;
 
 import com.ctre.phoenix.motorcontrol.FeedbackDevice;
 import com.ctre.phoenix.motorcontrol.can.TalonSRX;
@@ -18,9 +17,14 @@ public class MotorSubsystem extends SubsystemBase {
 
     private final TalonFX kraken = new TalonFX(Constants.MotorConstants.driverID);
     private final TalonSRX armEncoderDummy = new TalonSRX(Constants.MotorConstants.armEncoderDummyID);
-
+    private final PIDController velPID = new PIDController(Constants.MotorConstants.KPKraken, Constants.MotorConstants.KIKraken, 0);
+    private final PIDController posPID = new PIDController(Constants.MotorConstants.KPKraken, Constants.MotorConstants.KIKraken, 0);
+    
     private final PositionVoltage positionVoltage = new PositionVoltage(0);
-    private final VelocityVoltage velocityVoltage = new VelocityVoltage(0);
+
+    private double velocity = 0;
+    private double pos = 1;
+
 
 
     public MotorSubsystem() {
@@ -32,6 +36,10 @@ public class MotorSubsystem extends SubsystemBase {
         TalonSRXConfiguration srxCfg = new TalonSRXConfiguration();
         srxCfg.primaryPID.selectedFeedbackSensor = FeedbackDevice.QuadEncoder;
         armEncoderDummy.configAllSettings(srxCfg);
+
+        kraken.setPosition(0);
+        armEncoderDummy.setSelectedSensorPosition(0);
+
     }
 
     public void setKrakenPosition(double pos){
@@ -42,7 +50,7 @@ public class MotorSubsystem extends SubsystemBase {
         return kraken.getPosition().getValueAsDouble();
     }
 
-    public double getArmPos() {
+    public double getDummyPos() {
         return armEncoderDummy.getSelectedSensorPosition() / Constants.MotorConstants.SRX_CPR;
     }
 
@@ -56,15 +64,47 @@ public class MotorSubsystem extends SubsystemBase {
     }
 
     public void setVelocity(double velocity) {
+        System.out.println(velocity);
+        this.velocity = velocity;
+    }
 
-        var pid = new PIDController(Constants.MotorConstants.KPKraken, Constants.MotorConstants.KIKraken, 0);
+    public void setPos(double pos) {
+        this.pos = pos;
+    }
 
-        double measured = getDummyVelocity();
+    private void runVelocity(double velocity) {
+        System.out.println("vel");
+         double measured = getDummyVelocity();
 
-        double power = pid.calculate(measured, velocity);
+        double power = velPID.calculate(measured, velocity);
 
         kraken.setControl(new DutyCycleOut(velocity != 0 ? power : 0));
-
-        pid.close();
     }
+
+     public void controlMotors() {
+         System.out.println(velocity);
+         System.out.println("DEFAULT");
+
+         if (velocity != 0) {
+             runVelocity(velocity);
+         } else {
+             runPos(pos);
+         }
+
+     }
+    
+
+    private void runPos(double pos) {
+        System.out.println("pos");
+
+        double measured = getDummyPos();
+
+        double power = posPID.calculate(measured, pos);
+
+        kraken.setControl(new DutyCycleOut(power));
+    }
+
+    
 }
+
+
